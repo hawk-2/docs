@@ -66,11 +66,31 @@ grpcurl -plaintext -d '{}' 127.0.0.1:50051 \
 
 See xref:kestrel.adoc#run-with-corvus[Run Kestrel with Corvus] to connect a terminal client to this server.
 
-== Run with an authorized Hunter session
+[#hunter-session]
+== Create an authorized Hunter session
 
-Set `CORVUS_PROFILE=hunter`, supply an existing authorized Hunter Schools session through `CORVUS_HUNTER_SESSION`, and set a separate random local gRPC credential through `CORVUS_GRPC_TOKEN`. The local credential must be at least 32 characters. Supply secrets through the process environment and keep them out of the repository.
+Corvus accepts a Hunter session from `CORVUS_HUNTER_SESSION` when that variable is set. Otherwise it loads `~/.corvus/session.json`. The bundled `corvus-login` command creates that file with the same browser sign-in and https://raw.githubusercontent.com/TogiFerretFerret/blackbaud-tui/main/capture.user.js[capture userscript] as Bromine.
 
-The server still listens on loopback. Its resource RPCs require the local gRPC credential as bearer metadata. Give Kestrel only the local gRPC credential. Corvus uses the school session for upstream requests, and session acquisition and refresh happen outside Corvus.
+. Install the capture userscript once in Tampermonkey or Violentmonkey.
+. From the Corvus repository, run the login command with your school username:
++
+[source,shell]
+----
+cargo run --locked --bin corvus-login -- YOUR_USERNAME
+----
++
+Use the part of your school email before `@hunterschools.org`. A full address also works. The command opens the Blackbaud sign-in page, waits for the userscript to send the callback to `127.0.0.1:8420`, and writes `~/.corvus/session.json`. Add `--no-open` to print the URL instead of opening a browser. `--timeout SECONDS` changes the five-minute wait, and `--session-file PATH` writes elsewhere.
+. Start the server with a separate local gRPC credential:
++
+[source,shell]
+----
+export CORVUS_GRPC_TOKEN="$(openssl rand -hex 32)"
+CORVUS_PROFILE=hunter cargo run --locked --bin corvus
+----
+
+Corvus still listens on loopback. Its resource RPCs require the local gRPC credential as bearer metadata. Give Kestrel only the local gRPC credential; the Hunter session stays with Corvus. If you used `--session-file`, set `CORVUS_SESSION_FILE` to the same path when starting Corvus. Rerun `corvus-login` when the saved session expires.
+
+NOTE: The session file contains live credentials. It is written with mode `0600`; do not commit it, print it, or copy it to another machine.
 
 Corvus’s fixture and Hunter profiles use `America/New_York`. Offset-aware provider times retain their instant. Ambiguous, nonexistent, invalid, and date-only local deadlines remain unset when Corvus cannot determine an instant.
 
