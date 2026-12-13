@@ -1,8 +1,59 @@
 = LMSpec
-:description: The learning management specification used by Hawk² projects.
+:description: Provider-neutral learning management resources and gRPC contracts.
 
-LMSpec defines resource models and service contracts using Protocol Buffers and gRPC. An adapter translates its provider's records to these contracts, so clients can use a common interface.
+LMSpec is the learning management specification used by Hawk² projects. It defines Protocol Buffer resource models and gRPC services for interoperability. An adapter such as xref:corvus.adoc[Corvus] translates its provider's records into these types. Clients such as xref:kestrel.adoc[Kestrel] use the generated clients and a common set of resource references.
 
-Resource references identify the provider, instance, kind, and resource ID. Clients can use the provider service to discover which operations and filters an adapter supports.
+== Resources and services
 
-See the https://github.com/hawk-2/LMSpec[LMSpec repository] for Protocol Buffer definitions, Rust bindings, and the specification.
+[cols="1,2",options="header"]
+|===
+|Service area | Contracts
+
+|Provider
+|Identify the provider and connection, and discover method support and authorization.
+
+|Academic
+|Organizations, users, terms, courses, sections, and enrollments.
+
+|Classroom
+|Assignments, student assignment state, submissions, topics, materials, announcements, and discussions.
+
+|Assessment
+|Grades and rubrics.
+
+|Files
+|File metadata, streaming downloads, and uploads.
+
+|Tasks
+|Owner-scoped personal tasks with get, list, create, update, and delete operations.
+
+|Sync
+|Resource snapshots, upserts, removals, and incremental change cursors.
+
+|Workload
+|Work items and estimates for planning and scheduling.
+|===
+
+== Identity and resource relationships
+
+Every `ResourceRef` contains a provider ID, instance ID, resource kind, and resource ID. An adapter validates the reference against the expected instance and kind. Clients should preserve the entire reference when storing or passing it to another RPC.
+
+An Assignment is shared classroom work. A StudentAssignment links that work to one student and represents progress and other student-specific state. A PersonalTask has its own identity and owner, and can reference a section for context.
+
+Use field presence when interpreting optional data. A missing grade and an earned grade of zero carry different meanings. The same distinction applies to an absent flag and an explicit false value.
+
+== Discover what a connection supports
+
+Call `ProviderService/GetCapabilities` before using optional methods or filters. Each method can report unsupported, partial, or full support, along with authorization, supported filters, readable and writable fields, page limits, and write guarantees.
+
+A client should use the capability advertised for the current connection. For example, Kestrel enables student progress and task controls according to the methods and writable fields that Corvus reports. A supported operation may still be denied for a specific record, such as a gradebook that the institution has kept private.
+
+Page tokens belong to the query that produced them. Reuse the same filters and connection when requesting the next page. A list endpoint's pagination provides no snapshot consistency unless the provider explicitly guarantees it.
+
+== Personal tasks
+
+`lmspec.tasks.v1.TaskService` defines `GetPersonalTask`, `ListPersonalTasks`, `CreatePersonalTask`, `UpdatePersonalTask`, and `DeletePersonalTask`. A task has an owner and title, with fields for content, a section, a deadline, priority, progress, and completion time. Providers can omit unsupported values.
+
+List calls can expose filters for owner, section, progress, and priority. An update mask identifies the fields to change. ETags and request IDs apply where the adapter advertises conditional writes and idempotency. The sync envelope can carry personal tasks for adapters that support task synchronization.
+
+See the https://github.com/hawk-2/LMSpec[LMSpec repository] for schemas and generated Rust bindings, the https://github.com/hawk-2/LMSpec/blob/main/docs/capabilities.md[capability conventions], and the https://github.com/hawk-2/LMSpec/blob/main/docs/personal-tasks.md[personal-task contract].

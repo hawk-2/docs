@@ -1,30 +1,73 @@
 = Kestrel
-:description: A terminal client for assignments, progress, and personal tasks through Corvus.
+:description: Run the Hawk² terminal client with Corvus.
 
-Kestrel is an MIT-licensed Rust terminal application built with Ratatui, Crossterm, and Tonic. It uses the xref:lmspec.adoc[LMSpec] gRPC services served by xref:corvus.adoc[Corvus] over loopback. Corvus manages the connection to Blackbaud.
+Kestrel is a Rust terminal application for viewing classroom assignments and managing personal work. It uses the xref:lmspec.adoc[LMSpec] gRPC services served by xref:corvus.adoc[Corvus] over loopback. Corvus handles the connection to Blackbaud.
 
-== Assignments and tasks
+[#run-with-corvus]
+== Run Kestrel with Corvus
 
-* Browse assignments with their class, deadline, and your progress.
-* Open assignment details and update your own assignment progress.
-* Create, edit, and delete your personal tasks.
-* Navigate with the keyboard and refresh data manually.
+Install Rust, Git, and the https://buf.build/docs/cli/[Buf CLI]. Use two terminals so Corvus stays running while you use Kestrel.
 
-Kestrel uses the capabilities advertised by Corvus to determine which controls are available.
-
-== Run locally
-
-Start xref:corvus.adoc[Corvus] first. Its fixture profile uses synthetic data for trying Kestrel locally. Then, with Rust and the Buf CLI installed, run Kestrel in another terminal:
-
+. In terminal 1, clone and start Corvus in fixture mode:
++
+[source,shell]
+----
+git clone https://github.com/hawk-2/Corvus.git
+cd Corvus
+CORVUS_PROFILE=fixture cargo run --locked --bin corvus
+----
++
+Leave it running after the log shows that Corvus is listening on `127.0.0.1:50051`. The fixture profile uses synthetic records and needs no credentials.
+. In terminal 2, clone and start Kestrel:
++
 [source,shell]
 ----
 git clone https://github.com/hawk-2/kestrel.git
 cd kestrel
 cargo run --locked
 ----
++
+Kestrel connects to `http://127.0.0.1:50051` and opens the assignment list. Press Tab to view personal tasks.
 
-Kestrel connects to `http://127.0.0.1:50051` by default. Set `KESTREL_ENDPOINT` if Corvus is listening on another loopback endpoint.
+If Corvus uses a different HTTP loopback endpoint, set `KESTREL_ENDPOINT` in terminal 2. If Kestrel cannot connect, check that Corvus is still running and both terminals use the same port.
 
-For the authenticated Hunter profile, supply the `CORVUS_GRPC_TOKEN` configured for the Corvus gRPC listener in Kestrel's environment. The Hunter session credential stays with Corvus.
+== Connect to Hunter through Corvus
 
-See the https://github.com/hawk-2/kestrel[Kestrel repository] for the source and usage details.
+Follow the xref:corvus.adoc#_run_with_an_authorized_hunter_session[Hunter profile setup] for terminal 1 and start Corvus with `CORVUS_PROFILE=hunter`. Corvus needs an authorized `CORVUS_HUNTER_SESSION` and a separate `CORVUS_GRPC_TOKEN`.
+
+In terminal 2, supply the same `CORVUS_GRPC_TOKEN` in Kestrel's environment before running `cargo run --locked`. The Hunter session credential stays with Corvus. If Corvus reports an authentication failure upstream, renew the Hunter session through your authorized workflow and restart Corvus.
+
+== Keyboard controls
+
+[cols="1,2",options="header"]
+|===
+|Key |Action
+
+|Up and Down, or `k` and `j`
+|Move the selection or scroll assignment details.
+
+|Enter
+|Open assignment details or save a task form.
+
+|Tab
+|Switch between assignments and tasks or move between form fields.
+
+|`1`, `2`, `3`
+|Set your assignment progress to not started, in progress, or completed from assignment details.
+
+|`n`, `e`, `d`
+|Create, edit, or delete a personal task.
+
+|`r`
+|Refresh assignments and tasks.
+
+|Esc
+|Go back or cancel.
+
+|`q`
+|Quit from a list or assignment details.
+|===
+
+Kestrel shows actions based on the current connection's capabilities and the selected record. Deadlines use the Corvus instance's timezone.
+
+See the https://github.com/hawk-2/kestrel[Kestrel repository] for source and usage details.

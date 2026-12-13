@@ -1,9 +1,50 @@
 = Corvus
-:description: Corvus adapts Blackbaud data to LMSpec.
+:description: Run Hawk²'s Blackbaud adapter and discover its LMSpec capabilities.
 
-Corvus is a Rust adapter that exposes Blackbaud academic, classroom, and assessment resources through xref:lmspec.adoc[LMSpec]. It provides a synthetic fixture mode for local integration and tests.
+Corvus is a Rust service that translates Blackbaud data into xref:lmspec.adoc[LMSpec] resources for xref:kestrel.adoc[Kestrel] and xref:talon.adoc[Talon]. Corvus owns the provider connection and translates provider identifiers, timestamps, and status values. Clients call LMSpec gRPC and use the resource references Corvus returns.
 
-To explore the fixture service, install Rust and the Buf CLI, then run:
+== Supported operations
+
+[cols="1,2,2",options="header"]
+|===
+|Area | Fixture profile | Hunter profile
+
+|Provider
+|Provider identity, connection details, and capabilities
+|Provider identity, connection details, and capabilities
+
+|Academic
+|Current user, user lookup, courses, sections, terms, and enrollments
+|Current user, courses, sections, and marking periods
+
+|Classroom
+|Assignments, student assignment state, submission metadata, topics, materials, and announcements
+|Assignments, the signed-in student's assignment state, topics, materials, and announcements
+
+|Assessment
+|Grade lookup and listing
+|Grades visible to the signed-in student. Access varies by section and marking period.
+
+|Files
+|File metadata and synthetic downloads
+|File downloads and metadata are unavailable.
+
+|Personal tasks
+|List, get, create, update, and delete tasks. Changes are kept in memory.
+|List, get, create, update, and delete the signed-in student's tasks.
+
+|Student progress
+|Update the fixture student's own assignment progress.
+|Update the signed-in student's own assignment progress. Corvus checks submission requirements before marking an assignment complete.
+|===
+
+Live assignment reads use the school-web assignment list. Instructions and attachments may be absent. Live materials omit authenticated links and download URLs. Teacher assignment writes, submission writes, and grade writes are unsupported. SyncService and WorkloadService are unregistered.
+
+A grade list can include rows from accessible gradebooks even when other requested section and marking-period pairs deny access. Corvus returns `PERMISSION_DENIED` when every requested gradebook denies access.
+
+== Run the fixture service
+
+Install Rust and the https://buf.build/docs/cli/[Buf CLI]. The fixture profile serves synthetic records without school credentials.
 
 [source,shell]
 ----
@@ -12,13 +53,25 @@ cd Corvus
 CORVUS_PROFILE=fixture cargo run --locked --bin corvus
 ----
 
-The fixture service listens on `127.0.0.1:50051`. With `grpcurl`, discover the registered services:
+Corvus listens on `127.0.0.1:50051`. Use grpcurl to inspect the registered services and query the capabilities of the running instance.
 
 [source,shell]
 ----
 grpcurl -plaintext 127.0.0.1:50051 list
+grpcurl -plaintext -d '{}' 127.0.0.1:50051 \
+  lmspec.provider.v1.ProviderService/GetCapabilities
+grpcurl -plaintext -d '{}' 127.0.0.1:50051 \
+  lmspec.classroom.v1.ClassroomService/ListAssignments
 ----
 
-Use xref:kestrel.adoc[Kestrel] to browse assignments and manage personal tasks from a terminal.
+See xref:kestrel.adoc#run-with-corvus[Run Kestrel with Corvus] to connect a terminal client to this server.
 
-See the https://github.com/hawk-2/Corvus[Corvus repository] for supported operations, configuration, and provider limitations.
+== Run with an authorized Hunter session
+
+Set `CORVUS_PROFILE=hunter`, supply an existing authorized Hunter Schools session through `CORVUS_HUNTER_SESSION`, and set a separate random local gRPC credential through `CORVUS_GRPC_TOKEN`. The local credential must be at least 32 characters. Supply secrets through the process environment and keep them out of the repository.
+
+The server still listens on loopback. Its resource RPCs require the local gRPC credential as bearer metadata. Give Kestrel only the local gRPC credential. Corvus uses the school session for upstream requests, and session acquisition and refresh happen outside Corvus.
+
+Corvus’s fixture and Hunter profiles use `America/New_York`. Offset-aware provider times retain their instant. Ambiguous, nonexistent, invalid, and date-only local deadlines remain unset when Corvus cannot determine an instant.
+
+See the https://github.com/hawk-2/Corvus#rpc-coverage[Corvus RPC table] and https://github.com/hawk-2/Corvus/blob/main/docs/blackbaud-mapping.md[Blackbaud mapping notes] for request filters, resource IDs, and provider-specific limits.
