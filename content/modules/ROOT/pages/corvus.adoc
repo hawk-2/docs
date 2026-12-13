@@ -19,4 +19,6 @@ The fixture service listens on `127.0.0.1:50051`. With `grpcurl`, discover the r
 grpcurl -plaintext 127.0.0.1:50051 list
 ----
 
+Use xref:kestrel.adoc[Kestrel] to browse assignments and manage personal tasks from a terminal.
+
 See the https://github.com/hawk-2/Corvus[Corvus repository] for supported operations, configuration, and provider limitations.

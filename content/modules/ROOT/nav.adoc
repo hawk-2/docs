@@ -1,4 +1,5 @@
 * xref:index.adoc[Overview]
 * xref:lmspec.adoc[LMSpec]
 * xref:corvus.adoc[Corvus]
+* xref:kestrel.adoc[Kestrel]
 * xref:talon.adoc[Talon]

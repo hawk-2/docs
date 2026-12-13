@@ -1,0 +1,30 @@
+= Kestrel
+:description: A terminal client for assignments, progress, and personal tasks through Corvus.
+
+Kestrel is an MIT-licensed Rust terminal application built with Ratatui, Crossterm, and Tonic. It uses the xref:lmspec.adoc[LMSpec] gRPC services served by xref:corvus.adoc[Corvus] over loopback. Corvus manages the connection to Blackbaud.
+
+== Assignments and tasks
+
+* Browse assignments with their class, deadline, and your progress.
+* Open assignment details and update your own assignment progress.
+* Create, edit, and delete your personal tasks.
+* Navigate with the keyboard and refresh data manually.
+
+Kestrel uses the capabilities advertised by Corvus to determine which controls are available.
+
+== Run locally
+
+Start xref:corvus.adoc[Corvus] first. Its fixture profile uses synthetic data for trying Kestrel locally. Then, with Rust and the Buf CLI installed, run Kestrel in another terminal:
+
+[source,shell]
+----
+git clone https://github.com/hawk-2/kestrel.git
+cd kestrel
+cargo run --locked
+----
+
+Kestrel connects to `http://127.0.0.1:50051` by default. Set `KESTREL_ENDPOINT` if Corvus is listening on another loopback endpoint.
+
+For the authenticated Hunter profile, supply the `CORVUS_GRPC_TOKEN` configured for the Corvus gRPC listener in Kestrel's environment. The Hunter session credential stays with Corvus.
+
+See the https://github.com/hawk-2/kestrel[Kestrel repository] for the source and usage details.
