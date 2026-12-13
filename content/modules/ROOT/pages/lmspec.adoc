@@ -1,0 +1,8 @@
+= LMSpec
+:description: The learning management specification used by Hawk² projects.
+
+LMSpec defines resource models and service contracts using Protocol Buffers and gRPC. An adapter translates its provider's records to these contracts, so clients can use a common interface.
+
+Resource references identify the provider, instance, kind, and resource ID. Clients can use the provider service to discover which operations and filters an adapter supports.
+
+See the https://github.com/hawk-2/LMSpec[LMSpec repository] for Protocol Buffer definitions, Rust bindings, and the specification.

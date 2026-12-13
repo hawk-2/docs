@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  color: #172a38;
+  background: #fbfcfd;
+  font: 100%/1.65 system-ui, sans-serif;
+  --border: #d2dde4;
+  --accent: #065d6c;
+}
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .14em; }
+a:focus-visible { outline: .15rem solid #9a4a00; outline-offset: .25rem; }
+.skip { position: absolute; left: 1rem; top: 1rem; transform: translateY(-200%); padding: .5rem; background: #fff; }
+.skip:focus { transform: none; }
+header { background: #122b3b; }
+.header-inner {
+  margin-inline: auto; max-width: 70rem; padding: 1rem clamp(1rem, 4vw, 3rem);
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
+.header-inner a { color: #f4f9fc; }
+.brand { font-size: 1.3rem; font-weight: 750; text-decoration: none; }
+.layout {
+  margin-inline: auto; max-width: 70rem; padding: clamp(1.4rem, 5vw, 3.5rem) clamp(1rem, 4vw, 3rem);
+  display: grid; grid-template-columns: 12rem minmax(0, 43rem); gap: clamp(1rem, 4vw, 3rem);
+}
+nav { padding-right: 1rem; border-right: 1px solid var(--border); }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav li + li { margin-top: .45rem; }
+nav li ul { padding-left: 1rem; }
+nav a { font-weight: 600; }
+main { min-width: 0; }
+h1 { line-height: 1.1; margin: 0 0 1.6rem; font-size: clamp(2rem, 6vw, 3.15rem); letter-spacing: -.035em; }
+table { border-collapse: collapse; width: 100%; margin-block: 1.5rem; }
+th, td { padding: .6rem .85rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { background: #eaf3f6; }
+td p { margin: 0; }
+pre { overflow: auto; background: #eef4f7; padding: .85rem 1rem; border-radius: .35rem; }
+code { font-family: ui-monospace, monospace; font-size: .88em; }
+.missing { max-width: 45rem; padding: 3rem 1rem; margin-inline: auto; }
+@media (max-width: 44rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  nav { border-right: 0; border-bottom: 1px solid var(--border); padding: 0 0 .9rem; }
+  nav > ul { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+  nav li + li { margin-top: 0; }
+}

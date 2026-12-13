@@ -1,0 +1,8 @@
+<ul>
+  {{#each items}}
+  <li>
+    {{#if url}}<a href="{{relativize url}}">{{{content}}}</a>{{else}}{{{content}}}{{/if}}
+    {{#if items}}{{> navigation items=items}}{{/if}}
+  </li>
+  {{/each}}
+</ul>

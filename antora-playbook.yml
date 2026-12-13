@@ -1,0 +1,17 @@
+site:
+  title: Hawk² Docs
+  url: https://hawk-2.github.io/docs
+  start_page: hawk-2::index.adoc
+content:
+  sources:
+    - url: .
+      branches: [HEAD]
+      start_path: content
+ui:
+  bundle:
+    url: ./ui
+output:
+  dir: ./build/site
+runtime:
+  log:
+    failure_level: warn

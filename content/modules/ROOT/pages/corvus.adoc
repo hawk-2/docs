@@ -1,0 +1,22 @@
+= Corvus
+:description: Corvus adapts Blackbaud data to LMSpec.
+
+Corvus is a Rust adapter that exposes Blackbaud academic, classroom, and assessment resources through xref:lmspec.adoc[LMSpec]. It provides a synthetic fixture mode for local integration and tests.
+
+To explore the fixture service, install Rust and the Buf CLI, then run:
+
+[source,shell]
+----
+git clone https://github.com/hawk-2/Corvus.git
+cd Corvus
+CORVUS_PROFILE=fixture cargo run --locked --bin corvus
+----
+
+The fixture service listens on `127.0.0.1:50051`. With `grpcurl`, discover the registered services:
+
+[source,shell]
+----
+grpcurl -plaintext 127.0.0.1:50051 list
+----
+
+See the https://github.com/hawk-2/Corvus[Corvus repository] for supported operations, configuration, and provider limitations.

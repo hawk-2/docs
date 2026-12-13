@@ -1,0 +1,5 @@
+name: hawk-2
+title: Hawk²
+version: ~
+nav:
+  - modules/ROOT/nav.adoc

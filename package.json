@@ -1,0 +1,14 @@
+{
+  "name": "hawk-2-docs",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "antora antora-playbook.yml"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "antora": "3.2.3"
+  }
+}
