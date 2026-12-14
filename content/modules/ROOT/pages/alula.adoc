@@ -11,7 +11,7 @@ Install https://bun.sh/[Bun], then clone the source and run the preview.
 
 [source,sh]
 ----
-git clone --branch alula-1.0-rc https://github.com/hawk-2/alula.git
+git clone https://github.com/hawk-2/alula.git
 cd alula
 bun install --frozen-lockfile
 bun run build
@@ -20,4 +20,4 @@ bun run dev
 
 Open `http://127.0.0.1:4173` to try the components. Run `bun run storybook` from the same checkout to browse component examples.
 
-The 1.0 release candidate is available for review from source. See the https://github.com/hawk-2/alula/tree/alula-1.0-rc[Alula repository] for integration instructions, screenshots, and verification results.
+The 1.0 release candidate is available for review from source. See the https://github.com/hawk-2/alula[Alula repository] for integration instructions, screenshots, and verification results.
