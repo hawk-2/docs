@@ -3,4 +3,6 @@
 
 Talon is Hawk²'s learning management platform with integrated academic scheduling. It uses xref:lmspec.adoc[LMSpec] to consume learning resources from adapters such as xref:corvus.adoc[Corvus].
 
-See the https://github.com/hawk-2/TalonLMS[Talon repository] for project development.
+The https://github.com/hawk-2/talon[Talon template site] shows the interface with a sample term: a day board, week view, courses, assignments, staff tools and a print view. Its mock data is meant to be replaced.
+
+The https://github.com/hawk-2/TalonLMS[TalonLMS repository] holds the project development work.
