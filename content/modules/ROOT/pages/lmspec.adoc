@@ -1,7 +1,7 @@
 = LMSpec
 :description: Provider-neutral learning management resources and gRPC contracts.
 
-LMSpec is the learning management specification used by Hawk² projects. It defines Protocol Buffer resource models and gRPC services for interoperability. An adapter such as xref:corvus.adoc[Corvus] translates its provider's records into these types. Clients such as xref:kestrel.adoc[Kestrel] use the generated clients and a common set of resource references.
+LMSpec is the learning management specification used by Hawk² projects. It defines Protocol Buffer resource models and gRPC services for interoperability. Adapters such as xref:corvus.adoc[Corvus] and xref:merlin.adoc[Merlin] translate their provider's records into these types. Clients such as xref:kestrel.adoc[Kestrel] use the generated clients and a common set of resource references.
 
 == Resources and services
 
