@@ -17,6 +17,15 @@ Register the elements through xref:alula-api.adoc#_registeralula[`registerAlula(
 
 Button controls expose `focus(options?)` and `click()` through their internal control. A submit button has native form validation and supplies its name and value through `FormData(form, event.submitter)`. An Alula button defaults to `type="button"`, so specify `type="submit"` explicitly when needed.
 
+.Standard button variants and disabled states
+image::alula/button-variants.png["Filled, tonal, outline, and icon buttons alongside their disabled counterparts",link="{imagesdir}/alula/button-variants.png"]
+
+.Selection controls in their available states
+image::alula/selection-states.png["Checkboxes, radios, switches, and chips in unselected, selected, disabled, and mixed states where supported",link="{imagesdir}/alula/selection-states.png"]
+
+.Standalone and connected segments
+image::alula/connected-segments.png["Groups show the active segment in the first, middle, and last positions, with a right-to-left example below",link="{imagesdir}/alula/connected-segments.png"]
+
 == Forms
 
 Fields participate in native form submission. Set `name` for the submission key, and set `label`, use the `label` slot where available, or associate a separate `label[for]` with the field’s ID. Use `aria-label` or `aria-labelledby` where a visible label is unsuitable.
@@ -37,6 +46,12 @@ Fields expose `form`, `labels`, `validity`, `validationMessage`, `willValidate`,
 |===
 
 Listen for `input` during editing and `change` when the browser commits a value. Read the resulting control or group’s property. Set initial values before interaction when they should also serve as reset defaults. An Enter press in a single-line text field can submit its owning form through its default submit button.
+
+.Field states and density in Storybook
+image::alula/alula-storybook-fields.png["Empty, filled, invalid, and disabled text fields at compact, standard, and comfortable densities",link="{imagesdir}/alula/alula-storybook-fields.png"]
+
+.Range input at different values in dark mode
+image::alula/range-positions.png["Active and disabled dark-theme sliders at zero, 25, 50, 75, and 100",link="{imagesdir}/alula/range-positions.png"]
 
 == Tabs and navigation
 
@@ -60,6 +75,9 @@ Listen for `input` during editing and `change` when the browser commits a value.
 
 Arrow keys move and activate the next enabled tab. Horizontal groups follow text direction, and vertical groups use Up and Down. Home and End select the first and last enabled tabs.
 
+.Tabs and links in their selected and unavailable states
+image::alula/tabs-and-navigation.png["Overview is the active tab and Archive is disabled. Workspace is the current navigation link and Unavailable is disabled.",link="{imagesdir}/alula/tabs-and-navigation.png"]
+
 == Menus, tooltips, and dialogs
 
 [cols="2,5,3",options="header"]
@@ -74,6 +92,15 @@ Arrow keys move and activate the next enabled tab. Horizontal groups follow text
 Use a menu to run commands and a dialog for a decision flow or a form. Listen directly on the `al-dialog` element for the cancelable `cancel` event. Call `preventDefault()` there to keep the dialog open. The bubbling `close` event signals dismissal. `close(value?)` forwards an optional string to the native dialog. The host’s `close` event carries no custom payload. If your application needs a specific result, record it in the action handler.
 
 A supplied `footer` replaces the default Close button. Include a visible dismissal action in a custom footer and wire its click handler to `dialog.close()`. Set a title and use `autofocus` on the intended first control where appropriate.
+
+.Command menu opened with the keyboard
+image::alula/command-menu.png["The open command menu focuses Edit, shows Pin as checked, and disables Archive",width=410,link="{imagesdir}/alula/command-menu.png"]
+
+.A longer tooltip wrapping above its trigger
+image::alula/extended-tooltip.png["A tooltip above Copy workspace link explains who can use the copied link",width=410,link="{imagesdir}/alula/extended-tooltip.png"]
+
+.Modal dialog in dark mode
+image::alula/alula-dialog.png["The background is dimmed and keyboard focus is visible on the pill-shaped Close button",width=850,link="{imagesdir}/alula/alula-dialog.png"]
 
 == Surfaces and status
 
@@ -90,3 +117,18 @@ A supplied `footer` replaces the default Close button. Include a visible dismiss
 |===
 
 See xref:alula-styling.adoc[styling and design tokens] for CSS hooks shared across component families.
+
+.Three card emphasis levels
+image::alula/card-emphasis.png["Flat, raised, and outlined cards show the same heading, description, and action",link="{imagesdir}/alula/card-emphasis.png"]
+
+.Disclosure and separators
+image::alula/disclosure-and-dividers.png["A collapsed accordion, an expanded accordion, and horizontal and vertical dividers",link="{imagesdir}/alula/disclosure-and-dividers.png"]
+
+.Alert and badge tones
+image::alula/status-tones.png["Information, success, neutral, and error each appear as an alert and a badge",link="{imagesdir}/alula/status-tones.png"]
+
+.Determinate and indeterminate progress
+image::alula/progress-values.png["Progress examples range from empty to complete and include an indeterminate loading bar",link="{imagesdir}/alula/progress-values.png"]
+
+.Avatar sizes in dark mode
+image::alula/avatar-sizes.png["Initials avatars are shown at 24, 32, 40, and 48 pixels",link="{imagesdir}/alula/avatar-sizes.png"]

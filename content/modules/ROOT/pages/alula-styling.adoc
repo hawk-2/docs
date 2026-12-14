@@ -24,6 +24,15 @@ Load `@hawk2/alula-css/styles.css` for the full style layer. Load `@hawk2/alula-
 
 Standard motion speeds are `instant` (0 ms), `quick` (120 ms), `standard` (200 ms), and `emphasized` (320 ms). Reduced motion sets the durations to zero and uses linear easing. A custom animation can reference `--al-motion-duration-quick` and `--al-motion-easing-standard` in CSS, or use xref:alula-api.adoc#_motiontiming[`motionTiming`] for Web Animations.
 
+.Dark theme applied to the full workspace preview
+image::alula/alula-dark.png["The dark preview uses dark surfaces, pale primary actions, and theme-specific form and feedback colors",width=850,link="{imagesdir}/alula/alula-dark.png"]
+
+.Compact button density
+image::alula/compact-buttons.png["The 32-pixel density applied to filled, tonal, outline, and icon buttons",link="{imagesdir}/alula/compact-buttons.png"]
+
+.Comfortable button density
+image::alula/comfortable-buttons.png["The same four button variants at a 48-pixel density",link="{imagesdir}/alula/comfortable-buttons.png"]
+
 == Typography and layout
 
 The CSS sets `--al-font-display` to Manrope with system fallbacks and `--al-font-interface` to Inter with system fallbacks. Include your own font files if you want those typefaces. The CSS does not fetch fonts.
@@ -40,6 +49,9 @@ Apply `al-table` to native table markup with a caption and appropriate heading c
   <tbody><tr><td>Sam</td><td>Editor</td></tr></tbody>
 </table>
 ----
+
+.Native tables at three densities
+image::alula/table-densities.png["Compact, standard, and comfortable project tables in dark mode, each showing a selected row",link="{imagesdir}/alula/table-densities.png"]
 
 == Override a style
 

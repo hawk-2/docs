@@ -71,6 +71,9 @@ document.querySelector('#add-task').append(icon);
 
 The button supplies the label, so the icon can be decorative.
 
+.A packaged Lucide icon inside an Alula icon button
+image::alula/icon-button.png["A plus icon shown at normal and disabled button states",width=192,link="{imagesdir}/alula/icon-button.png"]
+
 == motionTiming
 
 [source,ts]

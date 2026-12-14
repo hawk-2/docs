@@ -22,6 +22,12 @@ Open `http://127.0.0.1:4173` to try the components. Run `bun run storybook` from
 
 The 1.0 release candidate is available for review from source. See the https://github.com/hawk-2/alula[Alula repository] for integration instructions, screenshots, and verification results.
 
+.Alula’s desktop preview in light mode
+image::alula/alula-light.png["The desktop preview shows actions, form fields, feedback, tabs, and a project table",width=850,link="{imagesdir}/alula/alula-light.png"]
+
+.The same preview in a narrow viewport
+image::alula/alula-mobile.png["At 428 pixels wide the actions and feedback sections stack in one column",width=360,link="{imagesdir}/alula/alula-mobile.png"]
+
 == Add Alula to your application
 
 Build the candidate from source, then pack the component and CSS packages.
