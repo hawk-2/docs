@@ -1,0 +1,76 @@
+= Alula styling and design tokens
+:description: CSS entry points, scope attributes, density, motion, type, and Shadow DOM styling hooks.
+
+Load `@hawk2/alula-css/styles.css` for the full style layer. Load `@hawk2/alula-tokens/styles.css` when you only need the custom properties. The standalone styles already include the generated token declarations.
+
+== Theme, density, and motion
+
+|===
+|Attribute |Allowed values |Effect
+|`data-al-theme` |`light`, `dark`, `system` |Sets the semantic palette on a subtree. The unconfigured document root follows the operating system preference. Explicit nested theme scopes resolve their own semantic and component aliases.
+|`data-al-density` |`compact`, `standard`, `comfortable` |Sets 32, 40, or 48 pixel base control heights through `--al-control-height`. Components such as buttons and text fields also accept their own `density` attribute.
+|`data-al-motion` |`standard`, `reduced` |Sets motion timing on a subtree. A system preference for reduced motion also applies the reduced-motion token values.
+|===
+
+[source,html]
+----
+<main class="al-surface" data-al-theme="system">
+  <section data-al-theme="dark" data-al-density="compact">
+    <al-button variant="tonal">Compact action</al-button>
+    <al-button density="comfortable">Roomier action</al-button>
+  </section>
+</main>
+----
+
+Standard motion speeds are `instant` (0 ms), `quick` (120 ms), `standard` (200 ms), and `emphasized` (320 ms). Reduced motion sets the durations to zero and uses linear easing. A custom animation can reference `--al-motion-duration-quick` and `--al-motion-easing-standard` in CSS, or use xref:alula-api.adoc#_motiontiming[`motionTiming`] for Web Animations.
+
+== Typography and layout
+
+The CSS sets `--al-font-display` to Manrope with system fallbacks and `--al-font-interface` to Inter with system fallbacks. Include your own font files if you want those typefaces. The CSS does not fetch fonts.
+
+Use `al-surface` for the theme background, interface text color, and body font together. Typography utilities use the `al-type-` prefix, such as `al-type-display`, `al-type-headline`, `al-type-body`, and `al-type-supporting-text`.
+
+Apply `al-table` to native table markup with a caption and appropriate heading cells. Set `data-selected` on a row to give it the selected colors. If the row is interactive, expose selection through the relevant control or ARIA state as well.
+
+[source,html]
+----
+<table class="al-table">
+  <caption>Workspace members</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Role</th></tr></thead>
+  <tbody><tr><td>Sam</td><td>Editor</td></tr></tbody>
+</table>
+----
+
+== Override a style
+
+Set a custom property on a component or a shared ancestor. Set color overrides within the theme scope that should own them so nested themes resolve their aliases independently. Use `::part()` for the documented element parts in xref:alula-components.adoc[the component API].
+
+[source,css]
+----
+.workspace {
+  --al-font-interface: system-ui, sans-serif;
+  --al-card-radius: var(--al-radius-24);
+  --al-table-divider: var(--al-color-outline);
+}
+
+.workspace al-button::part(label) {
+  font-weight: 700;
+}
+----
+
+`--al-table-divider` accepts a border color. To change both its width and color, override the row rule in the consumer stylesheet.
+
+[cols="2,3",options="header"]
+|===
+|Hook |Purpose
+|`--al-action-radius`, `--al-action-pressed-radius` |Button resting and pressed geometry.
+|`--al-field-radius`, `--al-field-outline` |Field geometry and outline color.
+|`--al-slider-fill`, `--al-slider-track` |Range thumb and filled track color, and unfilled track color.
+|`--al-segment-group-background` |Surface behind connected segments.
+|`--al-segment-outer-radius`, `--al-segment-inner-radius` |Resting radii on connected segment edges.
+|`--al-card-radius` |Card container radius.
+|`--al-dialog-backdrop` |Modal backdrop background.
+|`--al-table-divider` |Table cell divider color.
+|===
+
+When overriding color and focus styles, inspect both themes and the interaction states your application uses, including keyboard focus, hover, pressed, and disabled states.

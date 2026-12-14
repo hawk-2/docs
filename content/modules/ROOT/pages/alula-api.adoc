@@ -1,0 +1,118 @@
+= Alula package and function reference
+:description: Public exports, function signatures, registration, and runtime requirements for the Alula release candidate.
+
+See xref:alula.adoc[Alula setup] for install and form examples, xref:alula-components.adoc[component API] for element contracts, and xref:alula-styling.adoc[styling and tokens] for appearance.
+
+== Public package exports
+
+[cols="2,4",options="header"]
+|===
+|Import |Exports and assets
+|`@hawk2/alula` |Element constructors, the `elements` tag map, and `registerAlula(registry?)`.
+|`@hawk2/alula/register` |Side-effect entry point. Registers the 27 built-in elements in the global custom-element registry.
+|`@hawk2/alula/custom-elements.json` |Custom Elements Manifest for editor and tooling integration.
+|`@hawk2/alula-css` |The `stylesheet` URL for the standalone CSS.
+|`@hawk2/alula-css/styles.css` |Tokens, themes, density rules, typography helpers, surface and table styles.
+|`@hawk2/alula-tokens` |Typed `tokens` and `cssVariables` maps and the `TokenPath` type.
+|`@hawk2/alula-tokens/styles.css` |Generated token CSS for consumers who only need tokens.
+|`@hawk2/alula-tokens/metadata.json` |Snapshot metadata for the 113 design variables.
+|`@hawk2/alula-icons` |`iconUrl(name)`, the `iconNames` tuple, and the `IconName` type.
+|`@hawk2/alula-motion` |`motionTiming(element, speed?, exit?)` and the `MotionSpeed` type.
+|===
+
+The element package ships ES modules with TypeScript declarations and uses Lit 3 as a peer dependency. The helpers and standalone CSS work without importing the element package. Interactive controls need a browser with Custom Elements, Shadow DOM, and form-associated `ElementInternals`. Modal dialogs use native `dialog`. The package points tooling to its manifest with `customElements: "dist/custom-elements.json"`. The manifest associates built-in tags with their emitted JavaScript modules. Tooling can also import it through `@hawk2/alula/custom-elements.json`. Test consumer support against the browsers you deploy to. Alula’s candidate checks run on Chromium, Firefox, and WebKit.
+
+== registerAlula
+
+[source,ts]
+----
+registerAlula(registry?: CustomElementRegistry): void
+----
+
+The registry defaults to `globalThis.customElements`. If no registry is available, the function returns without registering elements. With a registry it checks all names before registering any missing tags. It skips definitions with the same constructor and throws if another constructor already owns a built-in tag name.
+
+The package root is suitable when the consumer controls registration order. The `/register` import is the short form when the application uses every built-in tag.
+
+[source,js]
+----
+import { AlButton, elements, registerAlula } from '@hawk2/alula';
+
+registerAlula();
+console.assert(elements['al-button'] === AlButton);
+console.assert(customElements.get('al-button') === AlButton);
+----
+
+For an isolated page that needs only a button, register `AlButton` under `al-button` yourself and omit the `/register` import. Register cooperating components such as tabs and tab groups together. HTML tag names, their element types, and the attributes below assume the built-in tag names.
+
+== iconUrl and iconNames
+
+[source,ts]
+----
+iconUrl(name: IconName): URL
+type IconName = typeof iconNames[number]
+----
+
+`iconUrl` resolves a shipped Lucide SVG relative to the icons module. Use one of the exported `iconNames` and serve the package’s SVG assets alongside its JavaScript. TypeScript constrains valid names. A JavaScript caller accepting arbitrary user input should check it against `iconNames` first.
+
+[source,html]
+----
+<al-icon-button id="add-task" aria-label="Add task"></al-icon-button>
+----
+
+[source,js]
+----
+import { iconUrl } from '@hawk2/alula-icons';
+
+const icon = new Image(20, 20);
+icon.src = iconUrl('plus').href;
+icon.alt = '';
+document.querySelector('#add-task').append(icon);
+----
+
+The button supplies the label, so the icon can be decorative.
+
+== motionTiming
+
+[source,ts]
+----
+type MotionSpeed = 'instant' | 'quick' | 'standard' | 'emphasized'
+
+motionTiming(
+  element: Element,
+  speed: MotionSpeed = 'standard',
+  exit = false
+): KeyframeAnimationOptions
+----
+
+Reads the duration and easing custom properties from the element’s computed style. The returned `duration` is in milliseconds. Set `exit` to `true` to select exit easing. If the motion properties are absent, the helper returns a zero duration and linear easing.
+
+Load the token stylesheet before reading timing and call the helper when the animation starts. This lets the currently computed theme and reduced-motion settings take effect.
+
+[source,js]
+----
+import { motionTiming } from '@hawk2/alula-motion';
+
+const panel = document.querySelector('#details');
+panel.animate(
+  [{ opacity: 0 }, { opacity: 1 }],
+  motionTiming(panel, 'quick')
+);
+----
+
+== stylesheet, tokens, and cssVariables
+
+`stylesheet` is a `URL` for the CSS package’s generated file. For a document with module resolution configured, assign `stylesheet.href` to a link element’s `href` and set its `rel` to `stylesheet`.
+
+The token package exports four maps under `tokens`: `light`, `dark`, `standard`, and `reduced`. Color maps can contain CSS alias strings like `var(--al-color-primary)`. The motion maps contain CSS timing strings. Use computed style to read the value that actually applies to a rendered element.
+
+[source,js]
+----
+import { cssVariables, tokens } from '@hawk2/alula-tokens';
+
+const name = cssVariables['color/primary'];
+const rawLightValue = tokens.light['color/primary'];
+const activeValue = getComputedStyle(document.querySelector('.workspace'))
+  .getPropertyValue(name).trim();
+----
+
+`TokenPath` is the union of the supported slash-separated map keys. `cssVariables` maps those keys to their full `--al-` custom-property names.

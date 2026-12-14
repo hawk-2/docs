@@ -1,0 +1,92 @@
+= Alula component API
+:description: Public attributes, properties, methods, slots, parts, and events for Alula elements.
+
+Register the elements through xref:alula-api.adoc#_registeralula[`registerAlula()`] or import `@hawk2/alula/register`. Use markup for initial values and assign properties for application state. Boolean attributes such as `disabled` are true when present. Remove the attribute or assign `element.disabled = false` to enable a control.
+
+== Buttons and simple selection
+
+[cols="2,4,3",options="header"]
+|===
+|Element |Attributes and properties |Slots and CSS parts
+|`al-button` | `variant` is `filled` (default), `tonal`, or `outline`. `density` is optional. `type` is `button` (default), `submit`, or `reset`. Set `name` and `value` for a submit action. Supports `disabled`, `aria-label`, `aria-labelledby`, `aria-haspopup`, and `aria-expanded`. | Default label and optional `leading` and `trailing` slots. Parts `control` and `label`.
+|`al-icon-button` | Shares the button properties and defaults to `tonal`. Give it an accessible name with `aria-label` or `aria-labelledby`. | Default icon slot. Parts `control` and `icon`.
+|`al-chip` | `selected` and `disabled` are booleans. User activation toggles selection and dispatches a bubbling `change` event. | Default label and optional `icon` slot. Part `control`.
+|`al-segment` | `value`, `selected`, and `disabled`. A standalone segment toggles its own selected state and emits `change`. A group manages selections for its direct children. | Default label slot. Part `control`.
+|`al-segment-group` | `mode="single"` (default) uses the `value` string. `mode="multiple"` uses the JavaScript-only `values: string[]` property. Specify an accessible group name with `aria-label`. Read the updated value or values on `change`. | Direct `al-segment` children in the default slot. Part `group`.
+|===
+
+Button controls expose `focus(options?)` and `click()` through their internal control. A submit button has native form validation and supplies its name and value through `FormData(form, event.submitter)`. An Alula button defaults to `type="button"`, so specify `type="submit"` explicitly when needed.
+
+== Forms
+
+Fields participate in native form submission. Set `name` for the submission key, and set `label`, use the `label` slot where available, or associate a separate `label[for]` with the field’s ID. Use `aria-label` or `aria-labelledby` where a visible label is unsuitable.
+
+Fields expose `form`, `labels`, `validity`, `validationMessage`, `willValidate`, `checkValidity()`, `reportValidity()`, and `focus(options?)`. For text, select, and range fields, `setCustomValidity(message)` sets the validation text and `setCustomValidity('')` clears it. Set `invalid` to display the field’s error presentation when using a server or application validation rule.
+
+[cols="2,5,3",options="header"]
+|===
+|Element |Attributes, properties, and methods |Slots and CSS parts
+|`al-text-field` | `value`, `placeholder`, `label`, `required`, `disabled`, `readonly` (`readOnly` in JS), `invalid` and `density`. `type` accepts `text` (default), `email`, `password`, `url`, `tel`, `search`, and `number`. `select()` selects text. `setSelectionRange(start, end, direction?)` forwards to the browser input and requires a type that supports text selection. | Slots `label`, `hint`, `error`. Parts `control`, `label`, `supporting-text`, `error`.
+|`al-textarea` | `value`, `placeholder`, `label`, `rows` (defaults to 3), `required`, `disabled`, `readonly`, `invalid`, `density`, and `select()`. | Same field slots and parts as `al-text-field`.
+|`al-select` | `value`, `label`, `required`, `disabled`, `invalid`, and `density`. Supply native `option` and `optgroup` children. An initially disabled option is skipped when the native select chooses a default. Disabled or missing choices are omitted from the form data. | Options in the default slot and optional `label`, `hint`, and `error` slots. Same field parts as `al-text-field`.
+|`al-slider` | `value` is a string. `min` defaults to 0, `max` to 100, and `step` to `"1"`. Supports `label`, `disabled`, `density`, and optional `aria-valuetext` (`valueText` in JS). | Label slot. Parts `control` and `track`.
+|`al-checkbox` | `checked`, `indeterminate`, `required`, `disabled`, `name`, `value`, and `label`. The value defaults to `on`. Only checked enabled boxes contribute a submitted value. | Default label slot. Parts `control` and `label`.
+|`al-switch` | `checked`, `required`, `disabled`, `name`, `value`, and `label`. Uses a checkbox’s submission behavior with switch semantics. | Default label slot. Parts `control` and `label`.
+|`al-radio` | `checked`, `disabled`, `value`, and `label`. Put radios with distinct values directly inside an `al-radio-group` for a single-choice field. | Default label slot. Parts `control` and `label`.
+|`al-radio-group` | `value`, `name`, `required`, `disabled`, and `label` or `aria-label`. The group owns the submitted value and validity. It omits disabled or removed selections. | Direct `al-radio` elements in the default slot.
+|===
+
+Listen for `input` during editing and `change` when the browser commits a value. Read the resulting control or group’s property. Set initial values before interaction when they should also serve as reset defaults. An Enter press in a single-line text field can submit its owning form through its default submit button.
+
+== Tabs and navigation
+
+[cols="2,4,3",options="header"]
+|===
+|Element |Attributes and properties |Slots and CSS parts
+|`al-tabs` | `value` selects a tab, `orientation` is `horizontal` (default) or `vertical`, and `aria-label` provides the list name. The group maintains tab-panel relationships and dispatches `change` on user selection. | Tabs in the `tabs` slot. Panels are direct children in the default slot with `data-al-panel` set to the matching tab value.
+|`al-tab` | `value`, `selected`, and `disabled`. Set the group’s `value` to update the selection programmatically. | Default tab label. Parts `control` and `indicator`.
+|`al-nav-item` | `href` sets the link destination. `selected` marks the current page and `disabled` suppresses navigation. | Default link label and optional `icon` slot. Part `control`.
+|===
+
+[source,html]
+----
+<al-tabs aria-label="Workspace views" value="tasks">
+  <al-tab value="tasks" slot="tabs">Tasks</al-tab>
+  <al-tab value="notes" slot="tabs">Notes</al-tab>
+  <section data-al-panel="tasks">Task list</section>
+  <section data-al-panel="notes">Workspace notes</section>
+</al-tabs>
+----
+
+Arrow keys move and activate the next enabled tab. Horizontal groups follow text direction, and vertical groups use Up and Down. Home and End select the first and last enabled tabs.
+
+== Menus, tooltips, and dialogs
+
+[cols="2,5,3",options="header"]
+|===
+|Element |Attributes, properties, and events |Slots and CSS parts
+|`al-menu` | `open` controls visibility. `label` names the menu and defaults to `Commands`. Arrow keys move between commands, Home and End jump to the edges, and Escape closes and returns focus to the trigger. | A button in the `trigger` slot and direct `al-menu-item` children in the default slot. Part `panel`.
+|`al-menu-item` | `disabled` skips an unavailable command. `checkable` enables toggle behavior, `selected` holds that state, and user toggles emit `change`. Subscribe to `click` for commands. | Default command label. Part `control`.
+|`al-tooltip` | `content` supplies supplemental text on focus and hover. Escape dismisses the tooltip. Give the trigger its own accessible name. | Trigger in the default slot. Part `panel`.
+|`al-dialog` | `open` controls visibility. `modal` defaults to true. `aria-label` can supply a name instead of the title slot. `show()` opens non-modally, `showModal()` opens modally, and `close(value?)` closes the dialog. | Slots `title`, `description`, default body, and `footer`. Parts `panel`, `header`, `body`, `footer`, and built-in `close-button`.
+|===
+
+Use a menu to run commands and a dialog for a decision flow or a form. Listen directly on the `al-dialog` element for the cancelable `cancel` event. Call `preventDefault()` there to keep the dialog open. The bubbling `close` event signals dismissal. `close(value?)` forwards an optional string to the native dialog. The host’s `close` event carries no custom payload. If your application needs a specific result, record it in the action handler.
+
+A supplied `footer` replaces the default Close button. Include a visible dismissal action in a custom footer and wire its click handler to `dialog.close()`. Set a title and use `autofocus` on the intended first control where appropriate.
+
+== Surfaces and status
+
+[cols="2,4,3",options="header"]
+|===
+|Element |Attributes and properties |Slots and CSS parts
+|`al-card` | `emphasis` is `flat` (default), `raised`, or `outlined`. | Slots `heading`, default body, and `footer`. Parts `container`, `header`, `body`, and `footer`.
+|`al-accordion` | `expanded` and `disabled` are booleans. Listen for `toggle` after user expansion or collapse. | Slot `summary` and default content. Parts `control` and `panel`.
+|`al-divider` | `orientation` is `horizontal` (default) or `vertical`. Use `decorative` to hide a purely visual divider from assistive technology. | Part `control`.
+|`al-alert` | `tone` is `info` (default), `success`, `neutral`, or `error`. `announce="polite"` or `"assertive"` enables live announcements where needed. | Slot `title` and default body. Part `body`.
+|`al-badge` | Same `tone` options as `al-alert`. Use the label to communicate the status in words. | Default badge label. Part `label`.
+|`al-progress` | `value` and `max` are numbers. Omit `value` for indeterminate progress. `max` defaults to 100 and `label` defaults to `Progress`. | Part `control`.
+|`al-avatar` | `size` is 24, 32, 40, or 48, with 32 as the default and fallback. Set `src` for an image and `initials` as a fallback. Set `label` if the avatar conveys information. | Parts `label` and `image`.
+|===
+
+See xref:alula-styling.adoc[styling and design tokens] for CSS hooks shared across component families.

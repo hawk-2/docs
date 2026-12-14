@@ -84,3 +84,9 @@ ALULA_TALON_ROOT=/path/to/talon bun run test:pack
 ----
 
 The smoke test installs the candidate tarballs in a clean consumer and mounts a control into a copy of Talon’s HTML. The https://github.com/hawk-2/alula/blob/main/docs/usage.md[full usage guide] includes form validation, dialogs, CSS parts, and theming.
+
+== Technical reference
+
+* xref:alula-api.adoc[Packages and functions] covers registration, icon URLs, motion timing, and package entry points.
+* xref:alula-components.adoc[Component API] lists element attributes, properties, methods, events, slots, and parts.
+* xref:alula-styling.adoc[Styling and tokens] covers scoped themes, CSS variables, typography, and customization.
