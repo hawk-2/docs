@@ -33,9 +33,9 @@ If Corvus uses a different HTTP loopback endpoint, set `KESTREL_ENDPOINT` in ter
 
 == Connect to Hunter through Corvus
 
-Follow xref:corvus.adoc#hunter-session[Create an authorized Hunter session] to install the capture userscript and run `corvus-login`. Start Corvus with `CORVUS_PROFILE=hunter` and a separate `CORVUS_GRPC_TOKEN`; Corvus loads `~/.corvus/session.json` automatically.
+Follow xref:corvus.adoc#hunter-session[Create an authorized Blackbaud session] to install the capture userscript and run `corvus-login`. Start Corvus with `CORVUS_PROFILE=hunter` and a separate `CORVUS_GRPC_TOKEN`; Corvus loads `~/.corvus/session.json` and its school instance automatically.
 
-In terminal 2, supply the same `CORVUS_GRPC_TOKEN` in Kestrel's environment before running `cargo run --locked`. The Hunter session credential stays with Corvus. If Corvus reports an authentication failure upstream, rerun `corvus-login` and restart Corvus.
+In terminal 2, supply the same `CORVUS_GRPC_TOKEN` in Kestrel's environment before running `cargo run --locked`. The Blackbaud session credential stays with Corvus. If Corvus reports an authentication failure upstream, rerun `corvus-login` and restart Corvus.
 
 == Keyboard controls
 

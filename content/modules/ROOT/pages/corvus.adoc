@@ -67,19 +67,26 @@ grpcurl -plaintext -d '{}' 127.0.0.1:50051 \
 See xref:kestrel.adoc#run-with-corvus[Run Kestrel with Corvus] to connect a terminal client to this server.
 
 [#hunter-session]
-== Create an authorized Hunter session
+== Create an authorized Blackbaud session
 
-Corvus accepts a Hunter session from `CORVUS_HUNTER_SESSION` when that variable is set. Otherwise it loads `~/.corvus/session.json`. The bundled `corvus-login` command creates that file with the same browser sign-in and https://raw.githubusercontent.com/TogiFerretFerret/blackbaud-tui/main/capture.user.js[capture userscript] as Bromine.
+Corvus accepts a Blackbaud session from `CORVUS_HUNTER_SESSION` when that variable is set. Otherwise it loads `~/.corvus/session.json`. The bundled `corvus-login` command creates that file with the same browser sign-in and https://raw.githubusercontent.com/TogiFerretFerret/blackbaud-tui/main/capture.user.js[capture userscript] as Bromine. It works with any Blackbaud K-12 instance, not only Hunter Schools.
 
 . Install the capture userscript once in Tampermonkey or Violentmonkey.
-. From the Corvus repository, run the login command with your school username:
+. From the Corvus repository, run the login command with your full school email:
 +
 [source,shell]
 ----
-cargo run --locked --bin corvus-login -- YOUR_USERNAME
+cargo run --locked --bin corvus-login -- student@hunterschools.org
 ----
 +
-Use the part of your school email before `@hunterschools.org`. A full address also works. The command opens the Blackbaud sign-in page, waits for the userscript to send the callback to `127.0.0.1:8420`, and writes `~/.corvus/session.json`. Add `--no-open` to print the URL instead of opening a browser. `--timeout SECONDS` changes the five-minute wait, and `--session-file PATH` writes elsewhere.
+The address supplies the email domain for the sign-in hint. For another school, name its `myschoolapp.com` instance:
++
+[source,shell]
+----
+cargo run --locked --bin corvus-login -- student@stlukes.org --instance stlukes
+----
++
+`--instance` is the part before `.myschoolapp.com` and defaults to `hunterschools`. With a bare username instead of a full email, also pass `--email-domain school.org`, or set `CORVUS_INSTANCE` and `CORVUS_EMAIL_DOMAIN`. The command opens the Blackbaud sign-in page, waits for the userscript to send the callback to `127.0.0.1:8420`, and writes `~/.corvus/session.json`. Add `--no-open` to print the URL instead of opening a browser. `--timeout SECONDS` changes the five-minute wait, and `--session-file PATH` writes elsewhere.
 . Start the server with a separate local gRPC credential:
 +
 [source,shell]
@@ -88,7 +95,18 @@ export CORVUS_GRPC_TOKEN="$(openssl rand -hex 32)"
 CORVUS_PROFILE=hunter cargo run --locked --bin corvus
 ----
 
-Corvus still listens on loopback. Its resource RPCs require the local gRPC credential as bearer metadata. Give Kestrel only the local gRPC credential; the Hunter session stays with Corvus. If you used `--session-file`, set `CORVUS_SESSION_FILE` to the same path when starting Corvus. Rerun `corvus-login` when the saved session expires.
+Corvus still listens on loopback. Its resource RPCs require the local gRPC credential as bearer metadata. Give Kestrel only the local gRPC credential; the Blackbaud session stays with Corvus. The saved file records the school instance, so the `hunter` profile contacts the same upstream you signed in to. If you used `--session-file`, set `CORVUS_SESSION_FILE` to the same path when starting Corvus. Rerun `corvus-login` when the saved session expires.
+
+The `custom` profile uses the same live upstream when you want to set the instance explicitly:
+
+[source,shell]
+----
+CORVUS_PROFILE=custom \
+CORVUS_INSTANCE_ID=stlukes \
+CORVUS_BASE_URL=https://stlukes.myschoolapp.com \
+CORVUS_TIMEZONE=America/New_York \
+cargo run --locked --bin corvus
+----
 
 NOTE: The session file contains live credentials. It is written with mode `0600`; do not commit it, print it, or copy it to another machine.
 
