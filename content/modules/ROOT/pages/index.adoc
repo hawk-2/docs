@@ -18,6 +18,9 @@ Hawk² develops learning management software and interoperability tools for acad
 
 |xref:talon.adoc[Talon]
 |The learning management platform that uses LMSpec for integrations and academic scheduling.
+
+|xref:alula.adoc[Alula]
+|The design system for Hawk² applications, with web components, tokens, and standalone CSS.
 |===
 
 For project source, issues, and contributor information, see the https://github.com/hawk-2[Hawk² GitHub organization].
