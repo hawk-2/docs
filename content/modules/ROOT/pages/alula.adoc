@@ -21,3 +21,66 @@ bun run dev
 Open `http://127.0.0.1:4173` to try the components. Run `bun run storybook` from the same checkout to browse component examples.
 
 The 1.0 release candidate is available for review from source. See the https://github.com/hawk-2/alula[Alula repository] for integration instructions, screenshots, and verification results.
+
+== Add Alula to your application
+
+Build the candidate from source, then pack the component and CSS packages.
+
+[source,sh]
+----
+bun run build
+mkdir -p artifacts
+(cd packages/alula && bun pm pack --destination ../../artifacts)
+(cd packages/css && bun pm pack --destination ../../artifacts)
+----
+
+Install the two tarballs and Lit from your application directory, replacing the example paths.
+
+[source,sh]
+----
+bun add lit@3.3.3 /path/to/alula/artifacts/hawk2-alula-1.0.0-rc.1.tgz /path/to/alula/artifacts/hawk2-alula-css-1.0.0-rc.1.tgz
+----
+
+If your application resolves CSS imports, add these imports in your entry module. For a static site, use a stylesheet link and an import map. The https://github.com/hawk-2/alula/blob/main/apps/playground/server.ts[vanilla preview server] has a working import-map example.
+
+[source,js]
+----
+import '@hawk2/alula-css/styles.css';
+import '@hawk2/alula/register';
+----
+
+== Build a form
+
+Use a visible label and a name for each field. Read the values with `FormData` and set theme and density on the form, its parent, or the page.
+
+[source,html]
+----
+<form id="workspace" data-al-theme="system" data-al-density="comfortable">
+  <al-text-field name="name" label="Workspace name" required></al-text-field>
+  <al-checkbox name="digest" value="yes">Send a weekly summary</al-checkbox>
+  <al-button type="submit">Save workspace</al-button>
+</form>
+----
+
+[source,js]
+----
+const form = document.querySelector('#workspace');
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const workspace = Object.fromEntries(new FormData(form, event.submitter));
+  console.log(workspace);
+});
+----
+
+Set `data-al-theme` to `light`, `dark`, or `system`. Set `data-al-density` to `compact`, `standard`, or `comfortable`. An icon-only button needs an accessible name, such as `aria-label="Add assignment"`.
+
+== Try Alula with Talon
+
+With an Alula build and a separate Talon checkout, run this from the Alula repository.
+
+[source,sh]
+----
+ALULA_TALON_ROOT=/path/to/talon bun run test:pack
+----
+
+The smoke test installs the candidate tarballs in a clean consumer and mounts a control into a copy of Talon’s HTML. The https://github.com/hawk-2/alula/blob/main/docs/usage.md[full usage guide] includes form validation, dialogs, CSS parts, and theming.
