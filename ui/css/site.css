@@ -30,6 +30,9 @@ nav li ul { padding-left: 1rem; }
 nav a { font-weight: 600; }
 main { min-width: 0; }
 h1 { line-height: 1.1; margin: 0 0 1.6rem; font-size: clamp(2rem, 6vw, 3.15rem); letter-spacing: -.035em; }
+.imageblock { margin-block: 1.5rem 2rem; }
+.imageblock img { display: block; max-inline-size: 100%; block-size: auto; }
+.imageblock .title { margin-block-start: .4rem; color: #385365; font-size: .9rem; }
 table { border-collapse: collapse; width: 100%; margin-block: 1.5rem; }
 th, td { padding: .6rem .85rem; border: 1px solid var(--border); text-align: left; vertical-align: top; }
 th { background: #eaf3f6; }
