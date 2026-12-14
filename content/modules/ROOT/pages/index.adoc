@@ -13,6 +13,9 @@ Hawk² develops learning management software and interoperability tools for acad
 |xref:corvus.adoc[Corvus]
 |The Blackbaud adapter that exposes supported resources through LMSpec.
 
+|xref:merlin.adoc[Merlin]
+|The Google Classroom adapter that exposes supported resources through LMSpec.
+
 |xref:kestrel.adoc[Kestrel]
 |The terminal client for assignments, personal progress, and tasks through Corvus.
 

@@ -37,6 +37,20 @@ Follow xref:corvus.adoc#hunter-session[Create an authorized Blackbaud session] t
 
 In terminal 2, supply the same `CORVUS_GRPC_TOKEN` in Kestrel's environment before running `cargo run --locked`. The Blackbaud session credential stays with Corvus. If Corvus reports an authentication failure upstream, rerun `corvus-login` and restart Corvus.
 
+[#run-with-merlin]
+== Connect to Google Classroom through Merlin
+
+xref:merlin.adoc[Merlin] serves Google Classroom data on `127.0.0.1:50052`. Start its fixture profile in terminal 1, then point Kestrel at it in terminal 2:
+
+[source,shell]
+----
+KESTREL_ENDPOINT=http://127.0.0.1:50052 cargo run --locked
+----
+
+For a live class, follow xref:merlin.adoc#google-session[Connect Google Classroom] first. Then also set `CORVUS_GRPC_TOKEN` in terminal 2 to the value of Merlin's `MERLIN_GRPC_TOKEN`. Kestrel uses that one variable name for either adapter's credential.
+
+Merlin is read-only, so Kestrel shows no task tab or progress keys.
+
 == Keyboard controls
 
 [cols="1,2",options="header"]
