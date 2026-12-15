@@ -4,6 +4,7 @@
 * xref:merlin.adoc[Merlin]
 * xref:kestrel.adoc[Kestrel]
 * xref:talon.adoc[Talon]
+* xref:calamus.adoc[Calamus]
 * xref:alula.adoc[Alula]
 ** xref:alula-api.adoc[Packages and functions]
 ** xref:alula-components.adoc[Component API]

@@ -1,6 +1,6 @@
 # Hawk² Documentation
 
-Source for the [Hawk² documentation site](https://hawk-2.github.io/docs/). The site introduces LMSpec, Corvus, Kestrel, Talon, and Alula and links to their project repositories.
+Source for the [Hawk² documentation site](https://hawk-2.github.io/docs/). The site introduces LMSpec, Corvus, Merlin, Kestrel, Talon, Calamus, and Alula and links to their project repositories.
 
 ## Build locally
 

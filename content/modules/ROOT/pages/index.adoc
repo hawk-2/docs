@@ -22,6 +22,9 @@ Hawk² develops learning management software and interoperability tools for acad
 |xref:talon.adoc[Talon]
 |The learning management platform that uses LMSpec for integrations and academic scheduling.
 
+|xref:calamus.adoc[Calamus]
+|The embedded Rust database that stores local study plan choices in Talon desktop.
+
 |xref:alula.adoc[Alula]
 |The design system for Hawk² applications, with web components, tokens, and standalone CSS.
 |===

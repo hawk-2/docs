@@ -1,0 +1,71 @@
+= Calamus
+:description: Try Hawk²’s embedded Rust database, persist a study plan, and verify it after reopening the file.
+
+Calamus is an embedded database written in Rust. It runs inside your application, so local reads and writes work offline without a database server. The xref:talon.adoc[Talon] desktop app uses it to remember whether the student accepted a suggested study block.
+
+[WARNING]
+====
+Calamus is pre-alpha. Its API and file format can change. Use disposable test data and keep independent copies of anything important.
+====
+
+== Save and reopen a study plan
+
+Use Rust 1.89 or newer and Git. Create a sample project and pin the same Calamus revision as Talon desktop.
+
+[source,shell]
+----
+cargo new calamus-demo
+cd calamus-demo
+cargo add calamus --git https://github.com/TogiFerretFerret/calamus --rev 7e505141e381217deb2ec0c69211d2227ce60bb0
+----
+
+Replace `src/main.rs` with the following program. It creates `study.db` in the working directory on the first run and opens the existing file on subsequent runs.
+
+[source,rust]
+----
+use calamus::Database;
+use std::path::Path;
+
+fn main() {
+    let path = Path::new("study.db");
+    let db = if path.exists() {
+        Database::open_file(path).unwrap()
+    } else {
+        Database::create_file(path).unwrap()
+    };
+
+    let mut tx = db.begin().unwrap();
+    tx.put(b"demo/plan".to_vec(), vec![1]).unwrap();
+    tx.commit().unwrap();
+    drop(db);
+
+    let reopened = Database::open_file(path).unwrap();
+    let snapshot = reopened.snapshot().unwrap();
+    let saved = snapshot.tree().get(b"demo/plan").unwrap();
+    assert_eq!(saved, Some(vec![1]));
+    println!("Study plan saved and verified.");
+}
+----
+
+Run `cargo run`. The message `Study plan saved and verified.` confirms that the value survived closing and reopening the file. For an in-memory test, use `Database::default()` and read from the same database instance.
+
+== How Talon uses Calamus
+
+Talon desktop keeps `demo.db` in its application data directory. Its https://github.com/hawk-2/TalonLMS/tree/main/desktop/crates/talon-store[storage crate] writes one byte under `demo/plan`. A value of `1` means the suggested block was saved. Removing it writes `0`. Custom study blocks currently use browser storage.
+
+From the Talon repository root, run the persistence test without launching the desktop UI.
+
+[source,shell]
+----
+cargo test --locked --manifest-path desktop/crates/talon-store/Cargo.toml
+----
+
+== Working with LMSpec
+
+The https://github.com/TogiFerretFerret/calamus/tree/main/integrations/lmspec[reference integration] uses synthetic xref:lmspec.adoc[LMSpec] records. It demonstrates how to import changes and advance a sync checkpoint in one transaction. Include the provider, instance, resource kind and resource ID in each key so records from different sources stay distinct.
+
+== Further reading
+
+* https://github.com/TogiFerretFerret/calamus[Calamus source and development guide]
+* https://github.com/TogiFerretFerret/calamus/blob/main/docs/typed.md[Typed collections and queries]
+* https://github.com/TogiFerretFerret/calamus/blob/main/docs/maintenance.md[Backup and maintenance]
