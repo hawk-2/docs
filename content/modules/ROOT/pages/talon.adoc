@@ -7,6 +7,8 @@ Talon desktop uses xref:calamus.adoc[Calamus] to remember whether you saved the 
 
 See the https://github.com/hawk-2/TalonLMS[Talon repository] for project development.
 
+See xref:talon-bazel.adoc[] for developer setup, Bazel targets, and local checks.
+
 == Connections and Intelligence
 
 Mobile and desktop read adapters directly over gRPC. Browser connections require a gRPC-Web endpoint. Clients supply the current xref:lmspec.adoc#authorization[authorization package] with each live read.

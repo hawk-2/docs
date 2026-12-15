@@ -1,0 +1,112 @@
+= Building and testing Talon with Bazel
+:description: Bazel targets, prerequisites, and troubleshooting for the Talon monorepo.
+
+Run the commands on this page from the root of the https://github.com/hawk-2/TalonLMS[TalonLMS checkout].
+The Talon monorepo uses Bazel for builds and checks and Bun for JavaScript workspace dependencies and scripts.
+
+== Set up the checkout
+
+Install Git, Bazelisk, Bun 1.4.5, Node.js 24, Bash, and tar.
+Bazelisk selects Bazel 9.3.3 from the repository's `.bazelversion` file.
+Keep Node on `PATH` for development tools such as Vite, Expo, and Playwright.
+
+[source,sh]
+----
+git submodule update --init
+bun install --frozen-lockfile
+----
+
+The submodules provide the Alula components and design tokens and the LMSpec protobuf sources.
+Keep `external/alula` and `external/LMSpec` at the revisions pinned in the Talon checkout.
+The root `bun.lock` covers the root package, mobile app, and server.
+Bazel builds and tests stage their inputs into writable temporary directories and install their own dependencies from that lockfile.
+The checkout install makes development commands and Playwright's browser installer available.
+
+The first build can need network access for Bazel dependencies, Bun packages, and Buf's locked protobuf imports.
+The desktop check additionally needs Rust and Cargo, the https://v2.tauri.app/start/prerequisites/[Tauri system dependencies for your OS], and access to the registries and Git repositories in the Cargo lockfiles.
+
+== Target reference
+
+[cols="1,2,2",options="header"]
+|===
+|Target |What it runs |Result or requirement
+
+|`//:web`
+|Generates LMSpec descriptors, compiles Alula, checks web TypeScript, and runs the Vite production build.
+|Writes the static build to `bazel-bin/web/dist/`.
+
+|`//:mobile_test`
+|Generates the LMSpec descriptors, type-checks the Expo app, runs ESLint, and runs the mobile data and LMSpec tests with Bun.
+|Runs the mobile checks without launching a simulator.
+
+|`//:server_test`
+|Generates LMSpec descriptors and runs the Intelligence server and Corvus gateway tests with Bun.
+|Runs the automated HTTP and gateway checks locally.
+
+|`//:browser_test`
+|Starts the Vite server and runs the web workspace's Playwright suite against it on port `5187`.
+|Requires Chromium. Install it with Playwright before running the target.
+
+|`//:desktop_test`
+|Builds `//:web`, stages its output for Tauri, runs the `talon-store` and `talon-grpc` Cargo tests, and runs `cargo check` on the Tauri crate. All Cargo commands use their lockfiles.
+|Requires Rust and the Tauri system libraries. Produces a check result.
+|===
+
+== Run builds and checks
+
+List the targets, build the production web bundle, or run the fast checks.
+
+[source,sh]
+----
+bazelisk query //...
+bazelisk build //:web
+bazelisk test //:mobile_test //:server_test
+----
+
+Install the Playwright-managed Chromium before the browser check.
+On Linux, use `bun run playwright install --with-deps chromium` if the browser's system libraries are also missing.
+
+[source,sh]
+----
+bun run playwright install chromium
+bazelisk test //:browser_test
+----
+
+To test with a locally installed Chromium, provide its absolute executable path in `CHROMIUM_PATH`.
+Keep port `5187` available when running the browser target.
+For the desktop target on Ubuntu 24.04, the CI workflow installs these system packages before running the check.
+
+[source,sh]
+----
+sudo apt-get update
+sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev
+bazelisk test //:desktop_test
+----
+
+Run the web build and all four checks together once the browser and desktop prerequisites are installed.
+
+[source,sh]
+----
+bazelisk test //:web //:mobile_test //:server_test //:browser_test //:desktop_test
+----
+
+GitHub Actions runs the web, mobile, server, and browser targets in the main check job and runs the desktop target in a separate job.
+
+== Inspect results and troubleshoot
+
+* Bazel reports failing test output by default. Add `--test_output=all` to show successful test output as well. Per-target logs are under `bazel-testlogs/<target>/test.log`.
+* If Bazel reports missing LMSpec or Alula inputs, run `git submodule update --init` from the checkout root and rerun the target.
+* If Bun reports a lockfile mismatch after an intentional dependency change, run `bun install` at the root and include the resulting `bun.lock` change with the manifest change. Verify it with `bun install --frozen-lockfile`.
+* If Playwright cannot find Chromium, run the browser install from the same account that runs Bazel. Set `PLAYWRIGHT_BROWSERS_PATH` when using a custom browser cache.
+* Use `bazelisk info bazel-bin` to locate build outputs. If a local Bazel output tree is stale, `bazelisk clean` clears those outputs and makes the next build rebuild them.
+* Targets use tools installed on the host and run locally. Keep the pinned host tools available in the shell where you invoke Bazel.
+
+== Development and deployment commands
+
+For an interactive web server, use `bun run dev`. For the Expo app, run `bun run web`, `bun run ios`, or `bun run android` from `mobile/`.
+Use `bun run desktop` from the root to launch the Tauri preview.
+A direct `bun run build` writes to `web/dist/` for local Tauri workflows.
+
+The hosted Corvus gateway is under `server/gateway/`.
+Fly configuration, the Dockerfile, and the Corvus preparation script are under `server/deploy/`.
+Follow the https://github.com/hawk-2/TalonLMS/blob/main/server/README.md[server deployment instructions] for the required Corvus checkout and Fly command.
