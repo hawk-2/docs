@@ -57,3 +57,10 @@ Page tokens belong to the query that produced them. Reuse the same filters and c
 List calls can expose filters for owner, section, progress, and priority. An update mask identifies the fields to change. ETags and request IDs apply where the adapter advertises conditional writes and idempotency. The sync envelope can carry personal tasks for adapters that support task synchronization.
 
 See the https://github.com/hawk-2/LMSpec[LMSpec repository] for schemas and generated Rust bindings, the https://github.com/hawk-2/LMSpec/blob/main/docs/capabilities.md[capability conventions], and the https://github.com/hawk-2/LMSpec/blob/main/docs/personal-tasks.md[personal-task contract].
+
+[#authorization]
+== Request authorization
+
+Live Corvus and Merlin calls carry gRPC metadata `authorization: LMSpec <package>`. Encode the https://github.com/hawk-2/LMSpec/blob/main/docs/authorization.md[AuthorizationPackage] protobuf as unpadded base64url. Include the configured instance ID and one current school credential. Fixture identities are for synthetic data only.
+
+The package contains a secret. Keep it out of logs, use loopback locally and authenticated TLS for remote connections. When credentials change, restart pagination. Continuations are bound to the credential and adapter process.

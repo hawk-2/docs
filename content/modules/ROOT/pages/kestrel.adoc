@@ -33,9 +33,7 @@ If Corvus uses a different HTTP loopback endpoint, set `KESTREL_ENDPOINT` in ter
 
 == Connect to Hunter through Corvus
 
-Follow xref:corvus.adoc#hunter-session[Create an authorized Blackbaud session] to install the capture userscript and run `corvus-login`. Start Corvus with `CORVUS_PROFILE=hunter` and a separate `CORVUS_GRPC_TOKEN`; Corvus loads `~/.corvus/session.json` and its school instance automatically.
-
-In terminal 2, supply the same `CORVUS_GRPC_TOKEN` in Kestrel's environment before running `cargo run --locked`. The Blackbaud session credential stays with Corvus. If Corvus reports an authentication failure upstream, rerun `corvus-login` and restart Corvus.
+Current xref:corvus.adoc#hunter-session[live Corvus] requires per-request LMSpec authorization. Kestrel versions that send a shared bearer token can use the fixture profile only.
 
 [#run-with-merlin]
 == Connect to Google Classroom through Merlin
@@ -47,7 +45,7 @@ xref:merlin.adoc[Merlin] serves Google Classroom data on `127.0.0.1:50052`. Star
 KESTREL_ENDPOINT=http://127.0.0.1:50052 cargo run --locked
 ----
 
-For a live class, follow xref:merlin.adoc#google-session[Connect Google Classroom] first. Then also set `CORVUS_GRPC_TOKEN` in terminal 2 to the value of Merlin's `MERLIN_GRPC_TOKEN`. Kestrel uses that one variable name for either adapter's credential.
+The xref:merlin.adoc#google-session[live Merlin profile] also requires a client that supports per-request LMSpec authorization.
 
 Merlin is read-only, so Kestrel shows no task tab or progress keys.
 

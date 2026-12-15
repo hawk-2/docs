@@ -6,3 +6,11 @@ Talon is Hawk²'s learning management platform with integrated academic scheduli
 Talon desktop uses xref:calamus.adoc[Calamus] to remember whether you saved the suggested Algebra II study block. The database runs inside the desktop app.
 
 See the https://github.com/hawk-2/TalonLMS[Talon repository] for project development.
+
+== Connections and Intelligence
+
+Mobile and desktop read adapters directly over gRPC. Browser connections require a gRPC-Web endpoint. Clients supply the current xref:lmspec.adoc#authorization[authorization package] with each live read.
+
+Smart Chat can use an https://github.com/hawk-2/TalonLMS/tree/main/server[optional Talon service]. Authenticate with a separate Talon token. When you choose to share assignments, Talon forwards your school package to the selected adapter for that request. The configured model receives your question and selected assignment metadata. Keep credentials out of questions.
+
+The web and desktop planner and native assignment submission screens use demo data. A demo receipt does not deliver work to a teacher.
