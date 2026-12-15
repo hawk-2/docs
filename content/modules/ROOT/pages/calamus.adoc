@@ -10,14 +10,16 @@ Calamus is pre-alpha. Its API and file format can change. Use disposable test da
 
 == Save and reopen a study plan
 
-Use Rust 1.89 or newer and Git. Create a sample project and pin the same Calamus revision as Talon desktop.
+Use Rust 1.89 or newer and Git. Create a sample project and track the Calamus `main` branch, as Talon desktop does.
 
 [source,shell]
 ----
 cargo new calamus-demo
 cd calamus-demo
-cargo add calamus --git https://github.com/TogiFerretFerret/calamus --rev 7e505141e381217deb2ec0c69211d2227ce60bb0
+cargo add calamus --git https://github.com/TogiFerretFerret/calamus --branch main
 ----
+
+Cargo records the resolved commit in `Cargo.lock`. Run `cargo update -p calamus` to advance the sample project to the latest commit on `main`.
 
 Replace `src/main.rs` with the following program. It creates `study.db` in the working directory on the first run and opens the existing file on subsequent runs.
 
