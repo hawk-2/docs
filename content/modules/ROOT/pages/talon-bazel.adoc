@@ -1,7 +1,8 @@
 = Building and testing Talon with Bazel
 :description: Bazel targets, prerequisites, and troubleshooting for the Talon monorepo.
 
-Run the commands on this page from the root of the https://github.com/hawk-2/TalonLMS[TalonLMS checkout].
+These steps are for the hawk² team. The TalonLMS repository is private, so you need access to it.
+Run the commands on this page from the root of the TalonLMS checkout.
 The Talon monorepo uses Bazel for builds and checks and Bun for JavaScript workspace dependencies and scripts.
 
 == Set up the checkout
@@ -109,4 +110,4 @@ A direct `bun run build` writes to `web/dist/` for local Tauri workflows.
 
 The hosted Corvus gateway is under `server/gateway/`.
 Fly configuration, the Dockerfile, and the Corvus preparation script are under `server/deploy/`.
-Follow the https://github.com/hawk-2/TalonLMS/blob/main/server/README.md[server deployment instructions] for the required Corvus checkout and Fly command.
+Follow the server deployment instructions in `server/README.md` for the required Corvus checkout and Fly command.
