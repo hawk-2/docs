@@ -53,7 +53,7 @@ Run `cargo run`. The message `Study plan saved and verified.` confirms that the 
 
 == How Talon uses Calamus
 
-Talon desktop keeps `demo.db` in its application data directory. Its https://github.com/hawk-2/TalonLMS/tree/main/desktop/crates/talon-store[storage crate] writes one byte under `demo/plan`. A value of `1` means the suggested block was saved. Removing it writes `0`. Custom study blocks currently use browser storage.
+Talon desktop keeps `demo.db` in its application data directory. Its storage crate, `desktop/crates/talon-store`, writes one byte under `demo/plan`. A value of `1` means the suggested block was saved. Removing it writes `0`. Custom study blocks currently use browser storage.
 
 From the Talon repository root, run the persistence test without launching the desktop UI.
 
